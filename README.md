@@ -8,14 +8,14 @@
 [![Vite](https://img.shields.io/badge/Vite-6.0.5-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8.9.5-47A248?style=flat&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0.9-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.0_Flash-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Groq AI](https://img.shields.io/badge/Groq_AI-GPT--OSS_120B-F55036?style=flat&logo=groq&logoColor=white)](https://groq.com/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-Media_Storage-3448C5?style=flat&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 
 ---
 
 ## 1. Project Title & Tagline
 
-**NextHire** is a modern, full-stack recruitment platform and career development ecosystem built on the MERN stack. It bridges the gap between job candidates and hiring teams by pairing real-time applicant tracking with Google Gemini Generative AI—automating PDF resume parsing and powering interactive, multi-stage mock technical interviews.
+**NextHire** is a modern, full-stack recruitment platform and career development ecosystem built on the MERN stack. It bridges the gap between job candidates and hiring teams by pairing real-time applicant tracking with the Groq API (`openai/gpt-oss-120b`)—automating PDF resume parsing and powering interactive, multi-stage mock technical interviews.
 
 ---
 
@@ -30,7 +30,7 @@ NextHire is a full-stack web application designed to handle the end-to-end recru
 - **Recruiter Overhead:** Hiring teams frequently sift through unstructured candidate pools without clear analytics on skill supply, acceptance ratios, or candidate pipelines.
 
 ### Why It Was Developed
-NextHire was engineered to demonstrate how modern LLMs (Google Gemini 2.0 Flash) can be natively woven into recruitment workflows. Instead of treating AI as an external gimmick, NextHire integrates generative models directly into document ingestion (extracting schema-conforming user profiles from raw PDF byte streams) and candidate preparation (conducting role-specific, context-aware 5-stage simulated interviews).
+NextHire was engineered to demonstrate how modern LLMs (via the Groq API using `openai/gpt-oss-120b`) can be natively woven into recruitment workflows. Instead of treating AI as an external gimmick, NextHire integrates generative models directly into document ingestion (extracting schema-conforming user profiles from raw PDF byte streams) and candidate preparation (conducting role-specific, context-aware 5-stage simulated interviews).
 
 ### Target Audience
 - **Job Candidates (`student`):** Candidates seeking curated software and tech opportunities, automated profile building via PDF resume upload, and targeted AI mock interview practice with instant feedback.
@@ -40,11 +40,11 @@ NextHire was engineered to demonstrate how modern LLMs (Google Gemini 2.0 Flash)
 
 ## 3. Key Features
 
-- **🤖 Google Gemini Context-Aware Mock Interview Simulator:**
-  An in-browser conversational interview simulator powered by `@google/generative-ai`. The engine ingests the specific job's title, description, and requirements alongside the applicant's bio and skills. It generates a warm opening question, conducts 5 progressive technical and behavioral interview rounds, evaluates candidate responses, and renders final actionable feedback accompanied by an authoritative performance score (`SCORE: X/10`).
+- **🤖 Groq AI Context-Aware Mock Interview Simulator:**
+  An in-browser conversational interview simulator powered by `groq-sdk`. The engine ingests the specific job's title, description, and requirements alongside the applicant's bio and skills. It generates a warm opening question, conducts 5 progressive technical and behavioral interview rounds, evaluates candidate responses, and renders final actionable feedback accompanied by an authoritative performance score (`SCORE: X/10`).
 
 - **📄 AI-Powered PDF Resume Parser & Direct Cloud Ingestion:**
-  Candidates can upload raw PDF resumes (up to 5MB). The backend extracts text using `pdf-parse`, prompts Gemini to output a structured JSON schema (`fullname`, `phoneNumber`, `bio`, `skills`, `education`, `experience`), auto-updates the user's MongoDB profile, and streams the original PDF directly to Cloudinary raw cloud storage in a single transaction.
+  Candidates can upload raw PDF resumes (up to 5MB). The backend extracts text using `pdf-parse`, prompts Groq (`openai/gpt-oss-120b` in JSON mode) to output a structured JSON schema (`fullname`, `phoneNumber`, `bio`, `skills`, `education`, `experience`), auto-updates the user's MongoDB profile, and streams the original PDF directly to Cloudinary raw cloud storage in a single transaction.
 
 - **📊 Comprehensive Recruiter Analytics Dashboard:**
   An interactive metrics suite built with Recharts. Recruiters can monitor real-time recruitment KPIs including total job postings, aggregate applicant volume, review status distributions (`pending`, `accepted`, `rejected`), top 10 applicant skills frequency distributions, monthly application trend lines via `date-fns`, and top-performing job listings with calculated acceptance rates.
@@ -91,7 +91,7 @@ NextHire was engineered to demonstrate how modern LLMs (Google Gemini 2.0 Flash)
 | **Database ODM** | Mongoose | `^8.9.5` | Schema definition, validation, and MongoDB Atlas queries |
 | **Authentication** | JSON Web Token | `^9.0.2` | Stateless cryptographic JWT token signing and verification |
 | **Password Security**| bcryptjs | `^2.4.3` | Salted password hashing (10 salt rounds) |
-| **AI Integration** | `@google/generative-ai` | `^0.24.1` | Google Gemini 2.0 Flash SDK for resume parsing & mock interview |
+| **AI Integration** | `groq-sdk` | `^1.6.0` | Groq API SDK (`openai/gpt-oss-120b`) for resume parsing & mock interview |
 | **Document Parser** | `pdf-parse` | `^1.1.1` | In-memory text extraction from uploaded resume PDF buffers |
 | **Cloud Storage** | Cloudinary SDK | `^2.0.1` | Cloud storage for profile photos, company logos, and raw PDF resumes |
 | **File Ingestion** | Multer | `^1.4.5-lts.1` | Multi-part form-data handling (`diskStorage` & `memoryStorage`) |
@@ -103,7 +103,7 @@ NextHire was engineered to demonstrate how modern LLMs (Google Gemini 2.0 Flash)
 |---|---|---|
 | **Primary Database** | MongoDB Atlas | Managed NoSQL document store for Users, Jobs, Companies, Applications |
 | **Cloud Media Storage** | Cloudinary | CDN-backed storage for images (logos, photos) and raw PDFs (resumes) |
-| **AI Engine** | Google AI Studio (Gemini 2.0) | Contextual LLM inference for parsing and dynamic conversation |
+| **AI Engine** | Groq Cloud (`openai/gpt-oss-120b`) | Ultra-fast LLM inference for parsing and dynamic conversation |
 | **Frontend Hosting** | Vercel | Production deployment with SPA routing rewrites (`vercel.json`) |
 | **Backend Hosting** | Render / Node Web Service | Express server hosting with `trust proxy` enabled |
 
@@ -111,7 +111,7 @@ NextHire was engineered to demonstrate how modern LLMs (Google Gemini 2.0 Flash)
 
 ## 5. System Architecture
 
-NextHire follows a decoupled, two-tier client-server architecture. The frontend React single-page application (SPA) communicates over HTTPS with the Express backend REST API. Persistent state is maintained in MongoDB Atlas, file assets are stored in Cloudinary, and AI capabilities are routed to Google Gemini.
+NextHire follows a decoupled, two-tier client-server architecture. The frontend React single-page application (SPA) communicates over HTTPS with the Express backend REST API. Persistent state is maintained in MongoDB Atlas, file assets are stored in Cloudinary, and AI capabilities are routed to the Groq API.
 
 ```mermaid
 flowchart TB
@@ -147,7 +147,7 @@ flowchart TB
     subgraph DataAndExternal["Database & External Services"]
         MongoDB[("MongoDB Atlas Database")]
         Cloudinary["Cloudinary (Images & Resumes)"]
-        GeminiAI["Google Gemini 2.0 Flash AI"]
+        GroqAI["Groq AI (GPT-OSS 120B)"]
     end
 
     Axios -- "HTTP / REST (JSON & Multipart)" --> Express
@@ -156,14 +156,14 @@ flowchart TB
     UserCtrl & JobCtrl & CompCtrl & AppCtrl & AnalyticsCtrl <--> MongoDB
     UserCtrl & CompCtrl -- "Images" --> Cloudinary
     ResumeCtrl -- "Raw PDF Stream" --> Cloudinary
-    ResumeCtrl & InterviewCtrl -- "PDF Text & Context" --> GeminiAI
+    ResumeCtrl & InterviewCtrl -- "PDF Text & Context" --> GroqAI
 ```
 
 ### Architectural Component Responsibilities
-- **Frontend Client (`Frontend/`):** Manages user session state, executes client-side filtering, handles local token persistence, and renders interactive analytics and chat interfaces.
-- **Backend API Gateway (`Backend/index.js`):** Configures reverse proxy trust, enforces CORS against authorized origins, parses cookies and JSON bodies, and registers modular routes.
-- **Middleware Pipeline (`Backend/middlewares/`):** Validates authentication tokens with dual cookie/bearer resolution, enforces upload file formats (PDFs and image extensions), and sets 5MB size caps.
-- **AI Utility Layer (`Backend/utils/`):** Contains standalone Gemini integration modules (`resumeParser.js`, `interviewAI.js`) that isolate prompt engineering and structured JSON sanitization from controller logic.
+- **Frontend Client (`frontend/`):** Manages user session state, executes client-side filtering, handles local token persistence, and renders interactive analytics and chat interfaces.
+- **Backend API Gateway (`backend/src/app.js` & `server.js`):** Configures reverse proxy trust, enforces CORS against authorized origins, parses cookies and JSON bodies, and registers modular routes.
+- **Middleware Pipeline (`backend/src/middlewares/`):** Validates authentication tokens with dual cookie/bearer resolution, enforces upload file formats (PDFs and image extensions), sets 5MB size caps, and enforces role checks and rate limits.
+- **Service & Prompt Layers (`backend/src/services/` & `backend/src/prompts/`):** Isolates Groq integration (`groq.config.js`, `resume.service.js`, `interview.service.js`), prompt engineering, and structured JSON validation from controller logic.
 
 ---
 
@@ -199,7 +199,7 @@ sequenceDiagram
     participant FE as ResumeParser Modal
     participant BE as Backend (/api/v1/resume/parse)
     participant PDF as pdf-parse Engine
-    participant Gemini as Google Gemini AI
+    participant Groq as Groq AI
     participant Cloud as Cloudinary
     participant DB as MongoDB Atlas
 
@@ -208,8 +208,8 @@ sequenceDiagram
     BE->>BE: Validate PDF mimetype & file size
     BE->>PDF: Extract raw text from Buffer
     PDF-->>BE: Extracted plain text
-    BE->>Gemini: Prompt with text -> Request strict JSON schema
-    Gemini-->>BE: Structured JSON (skills, bio, education, experience)
+    BE->>Groq: Prompt with text -> Request strict JSON schema
+    Groq-->>BE: Structured JSON (skills, bio, education, experience)
     BE->>Cloud: Stream PDF buffer to folder 'resumes' (raw)
     Cloud-->>BE: Return secure_url
     BE->>DB: Update User.profile (skills, bio, phone, resume URL)
@@ -219,10 +219,10 @@ sequenceDiagram
 
 ### Workflow 3: AI Mock Interview Simulation
 
-1. **Initialization (`POST /api/v1/interview/start`):** The candidate triggers an interview for a specific job. The backend fetches the job description, required skills, and candidate's profile, prompting Gemini to formulate a personalized, non-numbered opening question.
+1. **Initialization (`POST /api/v1/interview/start`):** The candidate triggers an interview for a specific job. The backend fetches the job description, required skills, and candidate's profile, prompting Groq to formulate a personalized, non-numbered opening question.
 2. **Conversation Loop (`POST /api/v1/interview/message`):**
-   - **Rounds 1 through 4:** The candidate submits their answer. Gemini reviews the response, provides 1–2 sentences of positive feedback, and issues the next technical, behavioral, or situational question.
-   - **Round 5 (Final Evaluation):** Upon receiving the final answer, Gemini analyzes the complete conversation history, delivers a comprehensive review highlighting strengths and areas for improvement, and appends a standardized score: `SCORE: X/10`.
+   - **Rounds 1 through 4:** The candidate submits their answer. Groq reviews the response, provides 1–2 sentences of positive feedback, and issues the next technical, behavioral, or situational question.
+   - **Round 5 (Final Evaluation):** Upon receiving the final answer, Groq analyzes the complete conversation history, delivers a comprehensive review highlighting strengths and areas for improvement, and appends a standardized score: `SCORE: X/10`.
 3. **Completion & UI State:** The frontend chatbot detects the `SCORE:` token, marks `isCompleted: true`, renders a celebratory trophy UI, and displays the final score badge.
 
 ---
@@ -241,7 +241,7 @@ Follow these verified steps to run NextHire locally on your machine.
 - **npm:** v9.0.0 or higher
 - **MongoDB:** A running local MongoDB instance or a free MongoDB Atlas connection string
 - **Cloudinary Account:** For image and PDF storage credentials
-- **Google Gemini API Key:** From [Google AI Studio](https://aistudio.google.com/)
+- **Groq API Key:** From [Groq Console](https://console.groq.com/)
 
 ### Step 1: Clone the Repository
 ```bash
@@ -259,7 +259,7 @@ npm install
 # Create local environment configuration
 cp .env.example .env
 ```
-Open `Backend/.env` in your editor and provide your MongoDB URI, JWT secret, Cloudinary credentials, and Gemini API key.
+Open `backend/.env` in your editor and provide your MongoDB URI, JWT secret, Cloudinary credentials, and Groq API key.
 
 Start the backend server in development mode:
 ```bash
@@ -320,7 +320,8 @@ All sensitive credentials and connection strings are managed strictly through en
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary account cloud name | Required | `your_cloud_name` |
 | `CLOUDINARY_API_KEY` | Cloudinary account public API key | Required | `123456789012345` |
 | `CLOUDINARY_API_SECRET` | Cloudinary account private API secret | Required | `your_cloudinary_api_secret` |
-| `GEMINI_API_KEY` | Google Gemini API key from AI Studio | Required | `AIzaSy...your_gemini_api_key` |
+| `GROQ_API_KEY` | Groq API key from Groq Console | Required | `gsk_...your_groq_api_key` |
+| `GROQ_MODEL` | Groq model identifier (defaults to `openai/gpt-oss-120b`) | Optional | `openai/gpt-oss-120b` |
 
 ### Frontend Variables (`Frontend/.env`)
 
@@ -377,7 +378,7 @@ All backend API routes are prefixed under `/api/v1`.
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `POST` | `/parse` | Extract resume details via Gemini and upload PDF | **Yes** (Student) | **Multipart Body:** `resume` *(PDF file, max 5MB)* |
+| `POST` | `/parse` | Extract resume details via Groq AI and upload PDF | **Yes** (Student) | **Multipart Body:** `resume` *(PDF file, max 5MB)* |
 
 **Example Response (`POST /api/v1/resume/parse`):**
 ```json
@@ -438,7 +439,7 @@ NextHire/
 │   │   ├── analyticsController.js  # Recruiter metrics and trend computations
 │   │   ├── application.controller.js# Job applications and ATS status updates
 │   │   ├── company.controller.js   # Company registration, branding, and lookup
-│   │   ├── interviewController.js  # Gemini AI mock interview orchestrator
+│   │   ├── interviewController.js  # Groq AI mock interview orchestrator
 │   │   ├── job.controller.js       # Job posting, queries, and recruiter job listings
 │   │   ├── resumeController.js     # PDF ingestion and Cloudinary raw upload handler
 │   │   └── user.controller.js      # User registration, login, profile updates, and JWT
@@ -466,8 +467,8 @@ NextHire/
 │   ├── utils/                      # Helper libraries and external service wrappers
 │   │   ├── cloudinary.js           # Cloudinary SDK configuration and file uploader
 │   │   ├── db.js                   # Mongoose connection logic to MongoDB Atlas
-│   │   ├── interviewAI.js          # Google Gemini AI prompts for mock interview
-│   │   └── resumeParser.js         # pdf-parse + Gemini schema prompt for resume extraction
+│   │   ├── interviewAI.js          # Groq AI prompts for mock interview
+│   │   └── resumeParser.js         # pdf-parse + Groq schema prompt for resume extraction
 │   ├── .env.example                # Safe environment variable template for backend
 │   ├── index.js                    # Server entry point, CORS configuration, route binding
 │   ├── package.json                # Backend dependencies and scripts
@@ -562,7 +563,7 @@ The codebase implements several real, verifiable security controls:
 The following improvements reflect architectural gaps and potential enhancements identified from code analysis:
 
 - **Automated Testing Suite:** Introduce Vitest and React Testing Library for frontend component testing, and Supertest with an in-memory MongoDB server (`mongodb-memory-server`) for backend integration tests.
-- **API Rate Limiting:** Implement `express-rate-limit` on `/api/v1/user/login`, `/api/v1/resume/parse`, and `/api/v1/interview/message` to prevent abuse and protect Gemini API quota limits.
+- **API Rate Limiting:** Built-in rate limiting protects authentication routes and helps guard Groq API quota limits (consider Redis-backed rate limiting for multi-instance deployments).
 - **Field Consistency in Applications Query:** Harmonize the application filtering query in [`Backend/controllers/application.controller.js`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/controllers/application.controller.js#L141) where `match: { recruiter: recruiterId }` is queried, whereas [`Backend/models/job.model.js`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/models/job.model.js#L40) defines the field as `created_by`.
 - **Server-Side Pagination:** Replace unpaginated `Job.find()` and `Application.find()` queries with cursor-based or limit/skip pagination to optimize performance with large databases.
 - **Email Notifications:** Integrate transactional email delivery (e.g., Resend or Nodemailer) to alert candidates when recruiters update their application status (`accepted`/`rejected`).

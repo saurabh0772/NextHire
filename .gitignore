@@ -17,8 +17,8 @@ dist-ssr/
 build/
 
 # Uploads and temporary media
-Backend/uploads/*
-!Backend/uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # npm / yarn / pnpm logs
 *.log
