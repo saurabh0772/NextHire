@@ -2,7 +2,8 @@
 
 > **Full-Stack AI-Powered Job Portal & Recruitment Management System**
 
-[![Node.js](https://img.shields.io/badge/Node.js-18+-43853D?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Live Site](https://img.shields.io/badge/Live_Demo-nexthire.hostless.site-4F46E5?style=flat&logo=googlechrome&logoColor=white)](https://nexthire.hostless.site)
+[![Node.js](https://img.shields.io/badge/Node.js-22+-43853D?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-4.21.2-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
 [![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.0.5-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -22,7 +23,7 @@
 ## 2. Overview
 
 ### What It Is
-NextHire is a full-stack web application designed to handle the end-to-end recruitment lifecycle. Built as a decoupled client-server architecture with an Express/Node.js backend and a React 18/Vite frontend, NextHire provides dedicated portals for both job seekers (`student`) and employers (`recruiter`).
+NextHire is a full-stack web application designed to handle the end-to-end recruitment lifecycle. Built as a decoupled client-server architecture with a **Layered Express/Node.js backend** and a **Feature-Based React 18/Vite frontend**, NextHire provides dedicated portals for both job seekers (`student`) and employers (`recruiter`).
 
 ### Problem It Solves
 - **High Application Friction:** Traditional platforms require candidates to repeatedly type skills, experience, and contact information into lengthy manual forms.
@@ -41,28 +42,31 @@ NextHire was engineered to demonstrate how modern LLMs (via the Groq API using `
 ## 3. Key Features
 
 - **🤖 Groq AI Context-Aware Mock Interview Simulator:**
-  An in-browser conversational interview simulator powered by `groq-sdk`. The engine ingests the specific job's title, description, and requirements alongside the applicant's bio and skills. It generates a warm opening question, conducts 5 progressive technical and behavioral interview rounds, evaluates candidate responses, and renders final actionable feedback accompanied by an authoritative performance score (`SCORE: X/10`).
+  An in-browser conversational interview simulator powered by `groq-sdk` with automatic model fallback. The engine ingests the specific job's title, description, and requirements alongside the applicant's bio and skills. It generates a warm opening question, conducts 5 progressive technical and behavioral interview rounds, evaluates candidate responses, and renders final actionable feedback accompanied by an authoritative performance score (`SCORE: X/10`).
 
 - **📄 AI-Powered PDF Resume Parser & Direct Cloud Ingestion:**
-  Candidates can upload raw PDF resumes (up to 5MB). The backend extracts text using `pdf-parse`, prompts Groq (`openai/gpt-oss-120b` in JSON mode) to output a structured JSON schema (`fullname`, `phoneNumber`, `bio`, `skills`, `education`, `experience`), auto-updates the user's MongoDB profile, and streams the original PDF directly to Cloudinary raw cloud storage in a single transaction.
+  Candidates can upload raw PDF resumes (up to 5MB). The backend validates the `%PDF-` signature, extracts text in memory using `pdf-parse`, prompts Groq (`openai/gpt-oss-120b` in JSON mode) to output a structured JSON schema (`fullname`, `phoneNumber`, `bio`, `skills`, `education`, `experience`), auto-updates the user's MongoDB profile, and streams the PDF buffer directly to Cloudinary via `upload_stream()` over HTTPS.
+
+- **☁️ Stateless Memory-Based Uploads (Read-Only FS Safe):**
+  All image and PDF uploads (`profilePhoto`, `resume`, and company `logo`) use `multer.memoryStorage()` with magic-byte signature validation and bounded concurrent Cloudinary `upload_stream()` transfers—requiring zero local disk writes and operating seamlessly on read-only container filesystems like Hostless.
 
 - **📊 Comprehensive Recruiter Analytics Dashboard:**
   An interactive metrics suite built with Recharts. Recruiters can monitor real-time recruitment KPIs including total job postings, aggregate applicant volume, review status distributions (`pending`, `accepted`, `rejected`), top 10 applicant skills frequency distributions, monthly application trend lines via `date-fns`, and top-performing job listings with calculated acceptance rates.
 
-- **🔐 Dual-Layer Authentication & Cross-Domain Security:**
-  Hybrid authentication architecture using JSON Web Tokens (JWT). The backend issues secure, `httpOnly`, conditional `sameSite: "None"` cookies while returning a bearer token fallback in the response body. An Axios request interceptor dynamically attaches bearer tokens from Redux/localStorage, ensuring smooth session persistence across cross-domain and mobile Safari environments.
+- **🔐 Dual-Layer Authentication & Role-Based Access Control:**
+  Hybrid authentication architecture using JSON Web Tokens (JWT). The backend issues `httpOnly`, conditional `sameSite: "None"` cookies while returning a bearer token fallback in the response body. A centralized Axios instance dynamically attaches bearer tokens from `localStorage`, ensuring smooth session persistence across cross-domain and mobile Safari environments. Recruiters can log in with either their email or company username.
 
 - **🏢 Multi-Company & Job Lifecycle Management:**
-  Recruiters can register multiple corporate entities with custom logos hosted on Cloudinary, draft and publish structured job listings (salary, experience level, requirements, vacancy count), and manage applicants in dedicated data tables.
+  Recruiters can register multiple corporate entities with custom logos hosted on Cloudinary over HTTPS, draft and publish structured job listings (salary, numeric/labeled experience levels, requirements, vacancy count), and manage applicants in dedicated data tables.
 
 - **🎯 Real-Time Job Discovery & Filtering:**
   Candidates can browse active jobs with backend search queries (MongoDB `$regex` matching on job titles and descriptions) and client-side multi-facet filters (role type, geographic location, and salary ranges).
 
 - **📁 Unified Applicant Tracking System (ATS):**
-  Candidates can apply to jobs with duplicate application protection. Recruiters can inspect applicants per posting, view Cloudinary-hosted resumes directly in the browser, and transition candidate status between `pending`, `accepted`, and `rejected`.
+  Candidates can apply to jobs with duplicate application protection. Recruiters can inspect applicants per posting, view HTTPS Cloudinary-hosted resumes directly in the browser, and transition candidate status between `pending`, `accepted`, and `rejected`.
 
 - **🎨 Enterprise Glassmorphism UI & Responsive Layout:**
-  Crafted using Tailwind CSS v4, Radix UI primitives, Lucide React iconography, Framer Motion animations, and Redux Persist state management with persistent theme toggling.
+  Crafted using Tailwind CSS v4, Radix UI primitives, Lucide React iconography, Framer Motion animations, and Redux Persist state management.
 
 ---
 
@@ -73,97 +77,90 @@ NextHire was engineered to demonstrate how modern LLMs (via the Groq API using `
 |---|---|---|---|
 | **Core Framework** | React | `^18.3.1` | Component-based user interface rendering |
 | **Build Tool** | Vite | `^6.0.5` | Fast HMR dev server and optimized production bundling |
-| **Routing** | React Router DOM | `^7.2.0` | Client-side routing, protected routes, and navigation |
-| **State Management** | Redux Toolkit | `^2.6.0` | Global state for auth, jobs, companies, and applications |
+| **Routing** | React Router DOM | `^7.2.0` | Client-side routing, role-protected routes, and navigation |
+| **State Management** | Redux Toolkit | `^2.6.0` | Feature-sliced state for auth, jobs, companies, and applications |
 | **State Persistence** | Redux Persist | `^6.0.0` | LocalStorage session persistence across page refreshes |
 | **Styling & Design** | Tailwind CSS | `^4.0.9` | Utility-first styling with `@tailwindcss/vite` |
 | **UI Primitives** | Radix UI | Various | Accessible headless components (Dialog, Select, Popover, Avatar) |
 | **Icons & Motion** | Lucide React / Framer Motion | `^0.476.0` / `^12.5.0` | Modern SVG iconography and micro-interactions |
 | **Data Visualization**| Recharts | `^3.8.1` | Bar charts, line charts, and donut charts for recruiter analytics |
-| **HTTP Client** | Axios | `^1.8.1` | API communication with custom request interceptor |
+| **HTTP Client** | Axios | `^1.8.1` | Centralized API instance with Authorization header interceptor |
 | **Feedback** | Sonner | `^2.0.1` | Rich toast notifications |
 
 ### Backend Application
 | Category | Technology | Version | Purpose in NextHire |
 |---|---|---|---|
-| **Runtime** | Node.js (ESM) | `18+` | Server execution environment using native ES Modules |
+| **Runtime** | Node.js (ESM) | `22+` | Server execution environment using native ES Modules & `node:test` |
 | **Server Framework**| Express.js | `^4.21.2` | REST API routing, middleware chaining, and HTTP server |
-| **Database ODM** | Mongoose | `^8.9.5` | Schema definition, validation, and MongoDB Atlas queries |
+| **Database ODM** | Mongoose | `^8.9.5` | Schema definition, indexes, getters, and MongoDB Atlas queries |
 | **Authentication** | JSON Web Token | `^9.0.2` | Stateless cryptographic JWT token signing and verification |
 | **Password Security**| bcryptjs | `^2.4.3` | Salted password hashing (10 salt rounds) |
 | **AI Integration** | `groq-sdk` | `^1.6.0` | Groq API SDK (`openai/gpt-oss-120b`) for resume parsing & mock interview |
 | **Document Parser** | `pdf-parse` | `^1.1.1` | In-memory text extraction from uploaded resume PDF buffers |
-| **Cloud Storage** | Cloudinary SDK | `^2.0.1` | Cloud storage for profile photos, company logos, and raw PDF resumes |
-| **File Ingestion** | Multer | `^1.4.5-lts.1` | Multi-part form-data handling (`diskStorage` & `memoryStorage`) |
+| **Cloud Storage** | Cloudinary SDK | `^2.0.1` | Direct `upload_stream()` HTTPS storage for images and raw PDFs |
+| **File Ingestion** | Multer | `^1.4.5-lts.1` | In-memory multipart handling (`memoryStorage`) with size/count limits |
 | **Date Handling** | date-fns | `^4.1.0` | Date manipulation and monthly analytics grouping |
-| **Cross-Origin** | CORS | `^2.8.5` | Cross-Origin Resource Sharing with dynamic origin validation |
+| **Cross-Origin** | CORS | `^2.8.5` | Cross-Origin Resource Sharing with dynamic origin allowlist |
 
 ### Database & Cloud Infrastructure
 | Component | Platform / Service | Purpose |
 |---|---|---|
 | **Primary Database** | MongoDB Atlas | Managed NoSQL document store for Users, Jobs, Companies, Applications |
-| **Cloud Media Storage** | Cloudinary | CDN-backed storage for images (logos, photos) and raw PDFs (resumes) |
-| **AI Engine** | Groq Cloud (`openai/gpt-oss-120b`) | Ultra-fast LLM inference for parsing and dynamic conversation |
-| **Frontend Hosting** | Vercel | Production deployment with SPA routing rewrites (`vercel.json`) |
-| **Backend Hosting** | Render / Node Web Service | Express server hosting with `trust proxy` enabled |
+| **Cloud Media Storage** | Cloudinary | HTTPS CDN storage for images (logos, photos) and raw PDFs (resumes) |
+| **AI Engine** | Groq Cloud (`openai/gpt-oss-120b`) | Ultra-fast LLM inference for resume parsing and dynamic interview chat |
+| **Frontend Hosting** | Hostless (`https://nexthire.hostless.site`) | Production SPA hosting |
+| **Backend Hosting** | Hostless | Read-only container API hosting with `trust proxy` |
 
 ---
 
 ## 5. System Architecture
 
-NextHire follows a decoupled, two-tier client-server architecture. The frontend React single-page application (SPA) communicates over HTTPS with the Express backend REST API. Persistent state is maintained in MongoDB Atlas, file assets are stored in Cloudinary, and AI capabilities are routed to the Groq API.
+NextHire follows a decoupled client-server architecture: a **Feature-Based** React SPA on the frontend and a **Layered Architecture** (`Route → Middleware → Controller → Service → Model → MongoDB`) on the Express backend.
 
 ```mermaid
 flowchart TB
     subgraph ClientLayer["Frontend Client (React 18 + Vite)"]
-        UI["Tailwind CSS + Radix UI Views"]
+        UI["Pages & Feature Components"]
         Redux["Redux Toolkit Store + Redux Persist"]
-        Axios["Axios Client (with Auth Interceptor)"]
+        Axios["Centralized Axios Client (lib/axios.js)"]
         UI --> Redux
         Redux --> Axios
     end
 
-    subgraph GatewayLayer["Express Backend Server (Node.js)"]
-        Express["Express App (index.js)"]
-        CorsProxy["CORS & Trust Proxy Middleware"]
-        AuthMid["JWT Auth Middleware (Cookie / Bearer)"]
-        UploadMid["Multer (Memory & Disk Storage)"]
-        
-        Express --> CorsProxy
-        CorsProxy --> AuthMid
-        AuthMid --> UploadMid
+    subgraph GatewayLayer["Express Backend (backend/src/app.js)"]
+        Express["Express App + Rate Limiter + CORS"]
+        AuthMid["JWT Auth & Role Middlewares"]
+        ValidateMid["Request Validators & Centralized Error Handler"]
+        UploadMid["Multer memoryStorage + Signature Check"]
+
+        Express --> AuthMid --> ValidateMid --> UploadMid
     end
 
-    subgraph ControllerLayer["API Controllers & Logic"]
-        UserCtrl["User Controller"]
-        JobCtrl["Job Controller"]
-        CompCtrl["Company Controller"]
-        AppCtrl["Application Controller"]
-        ResumeCtrl["Resume Controller"]
-        InterviewCtrl["Interview Controller"]
-        AnalyticsCtrl["Analytics Controller"]
+    subgraph LayeredCore["Controllers -> Services -> Models"]
+        Controllers["Controllers (HTTP Request/Response)"]
+        Services["Services (Business Logic & Orchestration)"]
+        Models["Mongoose Models (Schemas, Indexes, HTTPS Getters)"]
+        Controllers --> Services --> Models
     end
 
     subgraph DataAndExternal["Database & External Services"]
-        MongoDB[("MongoDB Atlas Database")]
-        Cloudinary["Cloudinary (Images & Resumes)"]
+        MongoDB[("MongoDB Atlas")]
+        Cloudinary["Cloudinary (upload_stream HTTPS)"]
         GroqAI["Groq AI (GPT-OSS 120B)"]
     end
 
-    Axios -- "HTTP / REST (JSON & Multipart)" --> Express
-    UploadMid --> UserCtrl & JobCtrl & CompCtrl & AppCtrl & ResumeCtrl & InterviewCtrl & AnalyticsCtrl
-
-    UserCtrl & JobCtrl & CompCtrl & AppCtrl & AnalyticsCtrl <--> MongoDB
-    UserCtrl & CompCtrl -- "Images" --> Cloudinary
-    ResumeCtrl -- "Raw PDF Stream" --> Cloudinary
-    ResumeCtrl & InterviewCtrl -- "PDF Text & Context" --> GroqAI
+    Axios -- "HTTPS / REST (JSON & Multipart)" --> Express
+    UploadMid --> Controllers
+    Models <--> MongoDB
+    Services -- "Buffer Streams (Images & PDFs)" --> Cloudinary
+    Services -- "Prompts & Chat Context" --> GroqAI
 ```
 
 ### Architectural Component Responsibilities
-- **Frontend Client (`frontend/`):** Manages user session state, executes client-side filtering, handles local token persistence, and renders interactive analytics and chat interfaces.
-- **Backend API Gateway (`backend/src/app.js` & `server.js`):** Configures reverse proxy trust, enforces CORS against authorized origins, parses cookies and JSON bodies, and registers modular routes.
-- **Middleware Pipeline (`backend/src/middlewares/`):** Validates authentication tokens with dual cookie/bearer resolution, enforces upload file formats (PDFs and image extensions), sets 5MB size caps, and enforces role checks and rate limits.
-- **Service & Prompt Layers (`backend/src/services/` & `backend/src/prompts/`):** Isolates Groq integration (`groq.config.js`, `resume.service.js`, `interview.service.js`), prompt engineering, and structured JSON validation from controller logic.
+- **Frontend (`frontend/src/`):** Organized by feature (`auth`, `jobs`, `companies`, `applications`, `profile`, `resume`, `interview`, `analytics`, `home`), shared layouts (`MainLayout`, `AuthLayout`, `RecruiterLayout`), and centralized routing (`routes/AppRoutes.jsx`, `routes/ProtectedRoute.jsx`).
+- **Backend Config & Entry (`backend/src/app.js`, `server.js`, `config/`):** Connects to MongoDB before starting the HTTP server, configures CORS, Cloudinary, Groq, and environment variables.
+- **Middlewares & Validators (`backend/src/middlewares/`, `validators/`):** Enforces JWT auth, recruiter RBAC (`authorizeRoles`), in-memory rate limiting, Multer `memoryStorage` with magic-byte validation, request validation, and `ApiError`/`errorMiddleware` handling.
+- **Services & Prompts (`backend/src/services/`, `prompts/`):** Isolates business logic, Cloudinary `upload_stream()` buffering (`storage.service.js`), and Groq AI prompt templates (`resume.prompt.js`, `interview.prompt.js`) from thin HTTP controllers.
 
 ---
 
@@ -177,11 +174,15 @@ sequenceDiagram
     actor User as User / Candidate
     participant FE as React Frontend (Axios)
     participant BE as Express Backend
+    participant Cloud as Cloudinary
     participant DB as MongoDB Atlas
 
-    User->>FE: Fill credentials + Select Role (student/recruiter)
-    FE->>BE: POST /api/v1/user/register (Multipart/JSON)
+    User->>FE: Fill details + optional profile photo + Role (student/recruiter)
+    FE->>BE: POST /api/v1/user/register (Multipart FormData)
+    BE->>BE: Validate fields + image magic-byte signature (memoryStorage)
     BE->>DB: Check if email already exists
+    BE->>Cloud: Stream image buffer via upload_stream() (if provided)
+    Cloud-->>BE: Return HTTPS secure_url
     BE->>BE: Hash password via bcrypt (10 rounds)
     BE->>DB: Create User record
     BE->>BE: Sign JWT (userId, expires 1d)
@@ -205,14 +206,14 @@ sequenceDiagram
 
     Candidate->>FE: Upload Resume.pdf (<= 5MB)
     FE->>BE: POST /api/v1/resume/parse (multipart form-data)
-    BE->>BE: Validate PDF mimetype & file size
+    BE->>BE: Validate PDF mimetype, size (<= 5MB), and %PDF- signature
     BE->>PDF: Extract raw text from Buffer
     PDF-->>BE: Extracted plain text
     BE->>Groq: Prompt with text -> Request strict JSON schema
     Groq-->>BE: Structured JSON (skills, bio, education, experience)
-    BE->>Cloud: Stream PDF buffer to folder 'resumes' (raw)
-    Cloud-->>BE: Return secure_url
-    BE->>DB: Update User.profile (skills, bio, phone, resume URL)
+    BE->>Cloud: Stream PDF buffer to folder 'resumes' via upload_stream()
+    Cloud-->>BE: Return HTTPS secure_url (.pdf)
+    BE->>DB: Update User.profile (skills, bio, phone, resume HTTPS URL)
     BE-->>FE: 200 OK (updated user profile + parsed JSON)
     FE->>FE: Dispatch Redux setUser + Show Success Toast
 ```
@@ -228,19 +229,20 @@ sequenceDiagram
 ---
 
 ## 7. Production Deployment
-- **Live Frontend URL:** [https://next-hire-omega-ruby.vercel.app](https://next-hire-omega-ruby.vercel.app) 
+
+- **Live Application:** [https://nexthire.hostless.site](https://nexthire.hostless.site)
 
 ---
 
 ## 8. Installation & Setup
 
-Follow these verified steps to run NextHire locally on your machine.
+Follow these steps to run NextHire locally on your machine.
 
 ### Prerequisites
-- **Node.js:** v18.0.0 or higher
+- **Node.js:** v22.0.0 or higher (recommended for built-in `node:test` runner; v18+ minimum)
 - **npm:** v9.0.0 or higher
 - **MongoDB:** A running local MongoDB instance or a free MongoDB Atlas connection string
-- **Cloudinary Account:** For image and PDF storage credentials
+- **Cloudinary Account:** For HTTPS image and PDF storage credentials
 - **Groq API Key:** From [Groq Console](https://console.groq.com/)
 
 ### Step 1: Clone the Repository
@@ -251,7 +253,7 @@ cd NextHire
 
 ### Step 2: Configure Backend Services
 ```bash
-cd Backend
+cd backend
 
 # Install backend dependencies
 npm install
@@ -270,7 +272,7 @@ npm run dev
 ### Step 3: Configure Frontend Application
 Open a new terminal window:
 ```bash
-cd Frontend
+cd frontend
 
 # Install frontend dependencies
 npm install
@@ -278,7 +280,7 @@ npm install
 # Create local environment configuration
 cp .env.example .env
 ```
-Verify that `Frontend/.env` points to the local backend:
+Verify that `frontend/.env` points to the local backend:
 ```env
 VITE_API_URL=http://localhost:8000
 ```
@@ -292,13 +294,13 @@ npm run dev
 ### Step 4: Production Build Verification
 To build and preview the optimized frontend production bundle:
 ```bash
-cd Frontend
+cd frontend
 npm run build
 npm run preview
 ```
 To run the production backend service:
 ```bash
-cd Backend
+cd backend
 npm start
 ```
 
@@ -306,15 +308,15 @@ npm start
 
 ## 9. Environment Variables
 
-All sensitive credentials and connection strings are managed strictly through environment variables. Safe reference templates are available at [`Backend/.env.example`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/.env.example) and [`Frontend/.env.example`](file:///home/saurabh/Documents/PROJECTS/next-hire/Frontend/.env.example).
+All sensitive credentials and connection strings are managed strictly through environment variables. Safe reference templates are available at [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example).
 
-### Backend Variables (`Backend/.env`)
+### Backend Variables (`backend/.env`)
 
 | Variable | Description | Required | Safe Placeholder / Example |
 |---|---|:---:|---|
 | `PORT` | Local port for Express HTTP server | Optional | `8000` (Defaults to `8000` if omitted) |
 | `NODE_ENV` | Application runtime environment | Optional | `development` or `production` |
-| `FRONTEND_URL` | Frontend origin for CORS and cookie policy | Required | `http://localhost:5173` |
+| `FRONTEND_URL` | Frontend origin for CORS and cookie policy | Required | `http://localhost:5173` or `https://nexthire.hostless.site` |
 | `MONGO_URI` | MongoDB Atlas or local connection string | Required | `mongodb+srv://<user>:<password>@cluster0.mongodb.net/nexthire` |
 | `SECRET_KEY` | Secret key used to sign and verify JWT tokens | Required | `your_super_secret_jwt_key_here` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary account cloud name | Required | `your_cloud_name` |
@@ -323,11 +325,11 @@ All sensitive credentials and connection strings are managed strictly through en
 | `GROQ_API_KEY` | Groq API key from Groq Console | Required | `gsk_...your_groq_api_key` |
 | `GROQ_MODEL` | Groq model identifier (defaults to `openai/gpt-oss-120b`) | Optional | `openai/gpt-oss-120b` |
 
-### Frontend Variables (`Frontend/.env`)
+### Frontend Variables (`frontend/.env`)
 
 | Variable | Description | Required | Safe Placeholder / Example |
 |---|---|:---:|---|
-| `VITE_API_URL` | Base HTTP endpoint of the backend API | Required | `http://localhost:8000` |
+| `VITE_API_URL` | Base HTTP/HTTPS endpoint of the backend API | Required | `http://localhost:8000` or `https://your-backend-api.com` |
 
 ---
 
@@ -339,8 +341,8 @@ All backend API routes are prefixed under `/api/v1`.
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `POST` | `/register` | Register new user account with optional photo/resume | No | **Multipart Body:** `fullname`, `email`, `phoneNumber`, `password`, `role` (`student`\|`recruiter`), `profilePhoto` *(file)* |
-| `POST` | `/login` | Authenticate user credentials and return JWT | No | **JSON Body:** `email`, `password`, `role` |
+| `POST` | `/register` | Register new user account with optional photo | No | **Multipart Body:** `fullname`, `email`, `phoneNumber`, `password`, `role` (`student`\|`recruiter`), `profilePhoto` / `file` *(image)* |
+| `POST` | `/login` | Authenticate user credentials (email or company username) and return JWT | No | **JSON Body:** `email`, `password`, `role` |
 | `GET` | `/me` | Fetch profile details of logged-in user | **Yes** | None (Resolves user from JWT) |
 | `PUT` | `/update-profile` | Update user details, profile picture, or resume | **Yes** | **Multipart Body:** `fullname`, `email`, `phoneNumber`, `bio`, `skills`, `profilePhoto`, `resume` |
 | `GET` | `/logout` | Expire JWT session and clear authentication cookie | No | None |
@@ -359,30 +361,31 @@ All backend API routes are prefixed under `/api/v1`.
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `POST` | `/post` | Create a new job listing | **Yes** (Recruiter) | **JSON Body:** `title`, `description`, `requirements` *(comma-separated)*, `salary`, `location`, `jobType`, `experience`, `position`, `companyId` |
+| `POST` | `/post` | Create a new job listing | **Yes** (Recruiter) | **JSON Body:** `title`, `description`, `requirements` *(comma-separated or array)*, `salary`, `location`, `jobType`, `experience`, `position`, `companyId` |
 | `GET` | `/get` | Fetch all jobs (supports search filtering) | No | **Query Param:** `keyword` *(optional title/description search)* |
-| `GET` | `/get/:id` | Fetch single job with populated application list | **Yes** | **URL Param:** `id` (Job ObjectId) |
+| `GET` | `/get/:id` | Fetch single job with populated company & applications | No | **URL Param:** `id` (Job ObjectId) |
 | `GET` | `/getadminjobs` | Fetch all jobs posted by the authenticated recruiter | **Yes** (Recruiter) | None |
 
 ### Application Module (`/api/v1/application`)
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `GET` | `/apply/:id` | Submit an application for a specific job | **Yes** (Student) | **URL Param:** `id` (Job ObjectId) |
-| `GET` | `/get` | Fetch all jobs applied to by the logged-in student | **Yes** (Student) | None |
+| `GET` | `/apply/:id` | Submit an application for a specific job | **Yes** | **URL Param:** `id` (Job ObjectId) |
+| `GET` | `/get` | Fetch all jobs applied to by the logged-in user | **Yes** | None |
 | `GET` | `/:id/applicants` | Retrieve all applicants for a specific job | **Yes** (Recruiter) | **URL Param:** `id` (Job ObjectId) |
 | `POST` | `/status/:id/update`| Update candidate status (`pending`, `accepted`, `rejected`) | **Yes** (Recruiter) | **URL Param:** `id` (Application ObjectId)<br>**JSON Body:** `status` |
-| `GET` | `/recruiter/all` | Fetch all applications across all jobs | **Yes** (Recruiter) | None |
+| `GET` | `/recruiter/all` | Fetch all applications across recruiter's jobs | **Yes** (Recruiter) | None |
 
 ### AI Resume Module (`/api/v1/resume`)
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `POST` | `/parse` | Extract resume details via Groq AI and upload PDF | **Yes** (Student) | **Multipart Body:** `resume` *(PDF file, max 5MB)* |
+| `POST` | `/parse` | Extract resume details via Groq AI and upload PDF | **Yes** | **Multipart Body:** `resume` *(PDF file, max 5MB)* |
 
 **Example Response (`POST /api/v1/resume/parse`):**
 ```json
 {
+  "statusCode": 200,
   "success": true,
   "message": "Resume parsed and profile updated successfully",
   "parsedData": {
@@ -406,7 +409,7 @@ All backend API routes are prefixed under `/api/v1`.
     "profile": {
       "bio": "Full-stack developer...",
       "skills": ["React", "Node.js", "Express", "MongoDB"],
-      "resume": "https://res.cloudinary.com/.../resumes/raw/upload/resume.pdf"
+      "resume": "https://res.cloudinary.com/.../raw/upload/.../resume.pdf"
     }
   }
 }
@@ -416,8 +419,8 @@ All backend API routes are prefixed under `/api/v1`.
 
 | Method | Endpoint | Description | Auth Required | Parameters / Body |
 |---|---|---|:---:|---|
-| `POST` | `/start` | Generate the opening question for a role | **Yes** (Student) | **JSON Body:** `jobId` |
-| `POST` | `/message` | Submit candidate answer and get feedback / next question | **Yes** (Student) | **JSON Body:** `jobId`, `userAnswer`, `conversationHistory`, `questionNumber` |
+| `POST` | `/start` | Generate the opening question for a role | **Yes** | **JSON Body:** `jobId` |
+| `POST` | `/message` | Submit candidate answer and get feedback / next question | **Yes** | **JSON Body:** `jobId`, `userAnswer`, `conversationHistory`, `questionNumber` |
 
 ### Recruiter Analytics Module (`/api/v1/analytics`)
 
@@ -431,142 +434,200 @@ All backend API routes are prefixed under `/api/v1`.
 
 ```text
 NextHire/
-├── .gitignore                      # Root ignore rules for node_modules, env files, uploads
-├── README.md                       # Comprehensive project documentation
+├── .gitignore
+├── README.md
 │
-├── Backend/                        # Node.js + Express REST API Server
-│   ├── controllers/                # Business logic and request handlers
-│   │   ├── analyticsController.js  # Recruiter metrics and trend computations
-│   │   ├── application.controller.js# Job applications and ATS status updates
-│   │   ├── company.controller.js   # Company registration, branding, and lookup
-│   │   ├── interviewController.js  # Groq AI mock interview orchestrator
-│   │   ├── job.controller.js       # Job posting, queries, and recruiter job listings
-│   │   ├── resumeController.js     # PDF ingestion and Cloudinary raw upload handler
-│   │   └── user.controller.js      # User registration, login, profile updates, and JWT
-│   ├── middlewares/                # Request processing and validation middleware
-│   │   ├── isAuthenticated.js      # Dual-token (cookie / Authorization header) verification
-│   │   ├── multer.js               # Disk storage multer instance with fileFilter validation
-│   │   ├── multer.middleware.js    # Additional multer storage utilities
-│   │   └── upload.js               # Multer destination configuration
-│   ├── models/                     # Mongoose document schemas
-│   │   ├── application.model.js    # Application schema (Job ref, Applicant ref, status)
-│   │   ├── company.model.js        # Company schema (name, description, logo, user ref)
-│   │   ├── job.model.js            # Job schema (title, salary, requirements, applications)
-│   │   └── user.model.js           # User schema (roles, profile, skills, hashed password)
-│   ├── routes/                     # Express router definitions
-│   │   ├── analyticsRoute.js       # Route: /api/v1/analytics
-│   │   ├── application.route.js    # Route: /api/v1/application
-│   │   ├── company.route.js        # Route: /api/v1/company
-│   │   ├── interviewRoute.js       # Route: /api/v1/interview
-│   │   ├── job.route.js            # Route: /api/v1/job
-│   │   ├── resumeRoute.js          # Route: /api/v1/resume
-│   │   ├── user.route.js           # Route: /api/v1/user
-│   │   └── user.routes.js          # Legacy user route definitions
-│   ├── uploads/                    # Local temporary folder for multer uploads
-│   │   └── .gitkeep                # Directory anchor (actual media is ignored by git)
-│   ├── utils/                      # Helper libraries and external service wrappers
-│   │   ├── cloudinary.js           # Cloudinary SDK configuration and file uploader
-│   │   ├── db.js                   # Mongoose connection logic to MongoDB Atlas
-│   │   ├── interviewAI.js          # Groq AI prompts for mock interview
-│   │   └── resumeParser.js         # pdf-parse + Groq schema prompt for resume extraction
-│   ├── .env.example                # Safe environment variable template for backend
-│   ├── index.js                    # Server entry point, CORS configuration, route binding
-│   ├── package.json                # Backend dependencies and scripts
-│   └── test_signed_url.js          # Standalone test script for Cloudinary signed URLs
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── cloudinary.config.js    # Cloudinary SDK configuration & key/secret checks
+│   │   │   ├── cors.config.js          # Dynamic origin allowlist & credentials CORS config
+│   │   │   ├── db.config.js            # MongoDB Atlas connection logic
+│   │   │   ├── env.config.js           # Environment variable loader & typed config object
+│   │   │   └── groq.config.js          # Groq SDK client, model fallback, and error mapping
+│   │   ├── constants/
+│   │   │   ├── applicationStatus.js    # Application status enum constants
+│   │   │   └── roles.js                # User role constants (student, recruiter)
+│   │   ├── controllers/                # Thin HTTP request/response handlers
+│   │   │   ├── analytics.controller.js
+│   │   │   ├── application.controller.js
+│   │   │   ├── auth.controller.js
+│   │   │   ├── company.controller.js
+│   │   │   ├── interview.controller.js
+│   │   │   ├── job.controller.js
+│   │   │   ├── resume.controller.js
+│   │   │   └── user.controller.js
+│   │   ├── middlewares/
+│   │   │   ├── auth.middleware.js      # Dual-token (cookie / Authorization Bearer) JWT guard
+│   │   │   ├── error.middleware.js     # Centralized Express & Multer error handler
+│   │   │   ├── notFound.middleware.js  # 404 route fallback middleware
+│   │   │   ├── rateLimit.middleware.js # In-memory API & auth rate limiter
+│   │   │   ├── role.middleware.js      # Recruiter RBAC guard (authorizeRoles)
+│   │   │   ├── upload.middleware.js    # Multer memoryStorage + magic-byte signature validation
+│   │   │   └── validate.middleware.js  # Request validation middleware wrapper
+│   │   ├── models/
+│   │   │   ├── application.model.js
+│   │   │   ├── company.model.js
+│   │   │   ├── job.model.js
+│   │   │   └── user.model.js
+│   │   ├── prompts/
+│   │   │   ├── interview.prompt.js     # Groq chat message builders for 5-round interviews
+│   │   │   └── resume.prompt.js        # Groq structured JSON extraction prompts
+│   │   ├── routes/
+│   │   │   ├── analytics.routes.js
+│   │   │   ├── application.routes.js
+│   │   │   ├── auth.routes.js
+│   │   │   ├── company.routes.js
+│   │   │   ├── index.js                # Unified /api/v1 router registry
+│   │   │   ├── interview.routes.js
+│   │   │   ├── job.routes.js
+│   │   │   ├── resume.routes.js
+│   │   │   └── user.routes.js
+│   │   ├── services/                   # Business logic, DB queries & external integrations
+│   │   │   ├── analytics.service.js
+│   │   │   ├── application.service.js
+│   │   │   ├── auth.service.js
+│   │   │   ├── company.service.js
+│   │   │   ├── interview.service.js
+│   │   │   ├── job.service.js
+│   │   │   ├── resume.service.js
+│   │   │   ├── storage.service.js      # Direct buffer-to-Cloudinary upload_stream() service
+│   │   │   └── user.service.js
+│   │   ├── utils/
+│   │   │   ├── ApiError.js
+│   │   │   ├── ApiResponse.js
+│   │   │   ├── asyncHandler.js
+│   │   │   ├── cloudinaryUrl.js        # HTTP -> HTTPS Cloudinary URL normalizer
+│   │   │   ├── jwt.js
+│   │   │   └── pdfParser.js            # pdf-parse buffer text extraction
+│   │   ├── validators/                 # Zero-dependency request validators
+│   │   │   ├── application.validator.js
+│   │   │   ├── auth.validator.js
+│   │   │   ├── company.validator.js
+│   │   │   ├── interview.validator.js
+│   │   │   ├── job.validator.js
+│   │   │   └── user.validator.js
+│   │   ├── app.js                      # Express app setup & middleware pipeline
+│   │   └── server.js                   # DB connection followed by HTTP server startup
+│   ├── tests/
+│   │   ├── integration/                # Route & multipart upload integration tests
+│   │   │   ├── application.test.js
+│   │   │   ├── auth.test.js
+│   │   │   ├── job.test.js
+│   │   │   └── upload.test.js
+│   │   └── unit/                       # Service & utility unit tests
+│   │       ├── ai.service.test.js
+│   │       ├── application.service.test.js
+│   │       ├── auth.service.test.js
+│   │       ├── job.service.test.js
+│   │       └── storage.service.test.js
+│   ├── uploads/.gitkeep
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── package-lock.json
+│   └── package.json
 │
-└── Frontend/                       # React 18 + Vite Single Page Application
-    ├── public/                     # Static browser assets
-    │   ├── favicon.svg             # NextHire application favicon
-    │   └── vite.svg                # Vite logo asset
+└── frontend/
+    ├── public/
+    │   └── favicon.svg
     ├── src/
-    │   ├── assets/                 # SVGs and brand images
-    │   ├── components/             # Reusable and page-level React components
-    │   │   ├── admin/              # Recruiter management views (Jobs, Companies, Applicants)
-    │   │   ├── auth/               # Authentication views (Login.jsx, Signup.jsx)
-    │   │   ├── recruiter/          # Recruiter dashboard and analytics views
-    │   │   ├── shared/             # Global components (Navbar, Footer, InterviewChatbot, ResumeParser)
-    │   │   ├── ui/                 # Headless styled UI primitives (Dialog, Button, Input, Table)
-    │   │   ├── Browse.jsx          # Public job search and filter gallery
-    │   │   ├── HeroSection.jsx     # Landing page hero banner and search input
-    │   │   ├── Home.jsx            # Landing page aggregator
-    │   │   ├── Job.jsx             # Individual job card component
-    │   │   ├── JobDescription.jsx  # Detailed job specification and apply button
-    │   │   ├── Jobs.jsx            # Job discovery list with filter sidebar
-    │   │   ├── LatestJobs.jsx      # Home page latest postings carousel
-    │   │   └── Profile.jsx         # Candidate profile management and applied jobs table
-    │   ├── hooks/                  # Custom React data-fetching hooks
-    │   │   ├── useGetAllAdminJobs.jsx
-    │   │   ├── useGetAllCompanies.jsx
-    │   │   ├── useGetAllJobs.jsx
-    │   │   ├── useGetAppliedJobs.jsx
-    │   │   ├── useGetCompanyById.jsx
-    │   │   └── useGetRecruiterJobs.jsx
-    │   ├── redux/                  # Redux Toolkit store and feature slices
-    │   │   ├── applicationSlice.js # Applications state slice
-    │   │   ├── authSlice.js        # User auth, token, and profile state slice
-    │   │   ├── companySlice.js     # Company listings state slice
-    │   │   ├── jobSlice.js         # Jobs, single job, and filter query state slice
-    │   │   └── store.js            # Store configuration with Redux Persist middleware
-    │   ├── utils/                  # Client-side constants and network helpers
-    │   │   ├── axiosInstance.js    # Axios client with Authorization header interceptor
-    │   │   └── constant.js         # API endpoint base constants
-    │   ├── App.css                 # Base application CSS overrides
-    │   ├── App.jsx                 # Client router setup and session restoration
-    │   ├── index.css               # Global Tailwind CSS definitions and themes
-    │   └── main.jsx                # Application DOM mounting and Redux Provider wrapper
-    ├── .env.example                # Safe environment variable template for frontend
-    ├── .gitignore                  # Frontend ignore rules
-    ├── eslint.config.js            # ESLint 9 configuration
-    ├── index.html                  # HTML5 document template
-    ├── package.json                # Frontend dependencies and scripts
-    ├── vercel.json                 # Vercel deployment SPA rewrite rule
-    └── vite.config.js              # Vite bundler configuration with Tailwind plugin
+    │   ├── app/
+    │   │   ├── providers.jsx           # Redux Provider, PersistGate, Toaster
+    │   │   └── store.js                # Redux Toolkit + Redux Persist store
+    │   ├── assets/illustrations/
+    │   │   └── hero-illustration.svg
+    │   ├── components/
+    │   │   ├── common/                 # Navbar, Footer, Loader, EmptyState
+    │   │   └── ui/                     # shadcn/ui + Radix primitives
+    │   ├── config/
+    │   │   └── env.js
+    │   ├── constants/
+    │   │   ├── applicationStatus.js
+    │   │   └── roles.js
+    │   ├── features/                   # Feature-sliced UI, hooks, APIs & slices
+    │   │   ├── analytics/
+    │   │   ├── applications/
+    │   │   ├── auth/
+    │   │   ├── companies/
+    │   │   ├── home/
+    │   │   ├── interview/
+    │   │   ├── jobs/
+    │   │   ├── profile/
+    │   │   └── resume/
+    │   ├── layouts/                    # MainLayout, AuthLayout, RecruiterLayout
+    │   ├── lib/
+    │   │   ├── axios.js                # Single centralized Axios instance + token interceptor
+    │   │   └── utils.js                # cn() + ensureHttpsCloudinaryUrl()
+    │   ├── pages/
+    │   │   ├── recruiter/              # Dashboard, Analytics, Jobs, CreateJob, Applicants, Applications, Companies, Create/EditCompany
+    │   │   ├── BrowsePage.jsx
+    │   │   ├── HomePage.jsx
+    │   │   ├── JobDetailsPage.jsx
+    │   │   ├── JobsPage.jsx
+    │   │   ├── LoginPage.jsx
+    │   │   ├── NotFoundPage.jsx
+    │   │   ├── ProfilePage.jsx
+    │   │   └── SignupPage.jsx
+    │   ├── routes/
+    │   │   ├── AppRoutes.jsx
+    │   │   └── ProtectedRoute.jsx
+    │   ├── styles/
+    │   │   └── globals.css
+    │   ├── App.jsx
+    │   └── main.jsx
+    ├── .env.example
+    ├── .gitignore
+    ├── components.json
+    ├── eslint.config.js
+    ├── index.html
+    ├── jsconfig.json
+    ├── package-lock.json
+    ├── package.json
+    ├── vercel.json
+    └── vite.config.js
 ```
 
 ---
 
 ## 12. Testing
 
-### Current Testing Status
-- **Automated Test Suites:** Neither the backend nor the frontend currently includes automated unit or end-to-end test suites (e.g., Jest, Vitest, Cypress, or Supertest).
-- **Backend Test Script:** Running `npm test` in the `Backend/` directory executes:
-  ```bash
-  echo "Error: no test specified" && exit 1
-  ```
-- **Manual Verification Script:** The repository includes [`Backend/test_signed_url.js`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/test_signed_url.js), a manual Node.js utility script used to verify Cloudinary raw signed URL generation and fetch response codes for PDF assets.
-- **Frontend Linting:** Code quality and formatting can be checked using ESLint:
-  ```bash
-  cd Frontend
-  npm run lint
-  ```
+### Backend Automated Test Suite
+The backend uses Node's built-in `node:test` runner (`backend/tests/unit/` and `backend/tests/integration/`), covering authentication, job creation/validation, application flows, Groq AI services (with model fallback and rate-limit handling), and memory-based multipart uploads:
+
+```bash
+cd backend
+npm test
+```
+
+### Frontend Build & Linting
+```bash
+cd frontend
+npm run build
+npm run lint
+```
 
 ---
 
 ## 13. Security Considerations
 
-The codebase implements several real, verifiable security controls:
-
-- **Salted Password Hashing:** User passwords are never stored in plain text. Passwords are encrypted using `bcryptjs` with 10 salt rounds prior to document creation.
-- **Stateless JWT with Expiration:** Tokens are signed using a server-side `SECRET_KEY` with a strict `1d` expiration window.
-- **Cross-Domain Cookie Hardening:** Authentication cookies are configured with `httpOnly: true` (preventing client-side JavaScript access via XSS) and dynamically set `sameSite: "None"` and `secure: true` when running in production or on Vercel deployments.
-- **Dual Authentication Fallback:** The backend `isAuthenticated` middleware inspects `req.cookies.token` first, but gracefully falls back to `req.headers.authorization` (`Bearer <token>`). This prevents authorization loss on browsers with third-party cookie restrictions (e.g., Safari ITP).
-- **Role-Based Access Control (RBAC):** Users are assigned explicit roles (`student` or `recruiter`). Frontend routes are wrapped in `<ProtectedRoute />`, preventing unauthorized candidates from accessing recruiter dashboards.
-- **File Validation & Size Quotas:** Multer upload handlers enforce strict mimetype and regex file extension filters (`.jpg`, `.png`, `.pdf`) and reject files exceeding 5MB to defend against storage exhaustion.
-- **Safe CORS Origin Policies:** The backend rejects cross-origin requests unless the origin is explicitly included in the `allowedOrigins` allowlist or the server is running in `development` mode.
-- **Reverse Proxy Protection:** `app.set('trust proxy', 1)` is enabled in `Backend/index.js` to ensure secure cookie transport across Render and Vercel reverse proxy load balancers.
-- **Sanitized Git History:** All `.env` secrets, node module binaries, and personal uploaded documents have been purged from Git history using `git-filter-repo`.
+- **Salted Password Hashing:** Passwords are encrypted using `bcryptjs` with 10 salt rounds prior to persistence.
+- **Stateless JWT with Expiration:** Tokens are signed with a server-side `SECRET_KEY` and a `1d` expiration window.
+- **Cross-Domain Cookie Hardening:** Cookies use `httpOnly: true`, with `sameSite: "None"` and `secure: true` in production (`NODE_ENV=production` or deployed frontend origins).
+- **Dual Authentication Fallback:** `auth.middleware.js` inspects `req.cookies.token` first and falls back to `Authorization: Bearer <token>`.
+- **Role-Based Access Control (RBAC):** Recruiter endpoints are protected by `authorizeRoles('recruiter')` on the backend and `<ProtectedRoute />` on the frontend.
+- **Memory-Only Upload Validation & Concurrency Caps:** Multer `memoryStorage()` enforces 5MB file-size caps, per-request file count limits, MIME/extension checks, magic-byte file signature checks (images and `%PDF-`), and bounded concurrent `upload_stream()` transfers with zero local disk writes.
+- **HTTPS Media & Mixed-Content Safety:** Cloudinary uploads always use `secure: true` (`secure_url`), and legacy `http://res.cloudinary.com/...` URLs are normalized to `https://` in both Mongoose serialization and frontend rendering.
+- **Rate Limiting & CORS:** In-memory rate limiting (`rateLimit.middleware.js`) protects API and authentication endpoints; CORS restricts origins to `allowedOrigins` in production; `app.set('trust proxy', 1)` supports reverse-proxy HTTPS deployments.
 
 ---
 
 ## 14. Future Improvements
 
-The following improvements reflect architectural gaps and potential enhancements identified from code analysis:
-
-- **Automated Testing Suite:** Introduce Vitest and React Testing Library for frontend component testing, and Supertest with an in-memory MongoDB server (`mongodb-memory-server`) for backend integration tests.
-- **API Rate Limiting:** Built-in rate limiting protects authentication routes and helps guard Groq API quota limits (consider Redis-backed rate limiting for multi-instance deployments).
-- **Field Consistency in Applications Query:** Harmonize the application filtering query in [`Backend/controllers/application.controller.js`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/controllers/application.controller.js#L141) where `match: { recruiter: recruiterId }` is queried, whereas [`Backend/models/job.model.js`](file:///home/saurabh/Documents/PROJECTS/next-hire/Backend/models/job.model.js#L40) defines the field as `created_by`.
-- **Server-Side Pagination:** Replace unpaginated `Job.find()` and `Application.find()` queries with cursor-based or limit/skip pagination to optimize performance with large databases.
-- **Email Notifications:** Integrate transactional email delivery (e.g., Resend or Nodemailer) to alert candidates when recruiters update their application status (`accepted`/`rejected`).
+- **Frontend Component & E2E Tests:** Add Vitest + React Testing Library and Playwright end-to-end suites.
+- **Distributed Rate Limiting:** Back rate limiting with Redis if scaling to multiple backend instances.
+- **Server-Side Pagination:** Replace unpaginated `Job.find()` and `Application.find()` queries with limit/skip or cursor pagination for large datasets.
+- **Email Notifications:** Alert candidates via transactional email (e.g., Resend or Nodemailer) when recruiters update application status.
+- **Company Schema Cleanup:** Migrate the legacy `desciption` field typo in `company.model.js` to `description` with a database migration script.
 
 ---
 
@@ -575,3 +636,4 @@ The following improvements reflect architectural gaps and potential enhancements
 - **Author:** Saurabh Kumar
 - **GitHub:** [@saurabh0772](https://github.com/saurabh0772)
 - **Repository:** [https://github.com/saurabh0772/NextHire.git](https://github.com/saurabh0772/NextHire.git)
+- **Live Application:** [https://nexthire.hostless.site](https://nexthire.hostless.site)
