@@ -2,10 +2,8 @@ import { env } from './env.config.js';
 
 const allowedOrigins = [
     env.FRONTEND_URL,
-    'https://next-hire-omega-ruby.vercel.app',
     'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3000',
+    'https://nexthire.hostless.site'
 ].filter(Boolean);
 
 export const corsOptions = {
