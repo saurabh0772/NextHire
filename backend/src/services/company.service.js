@@ -1,7 +1,7 @@
 import { Company } from '../models/company.model.js';
 import { Job } from '../models/job.model.js';
 import { ApiError } from '../utils/ApiError.js';
-import { uploadFileToCloudinary } from './storage.service.js';
+import { uploadImageBufferToCloudinary } from './storage.service.js';
 
 export const registerCompany = async ({ companyName, userId }) => {
     if (!companyName) {
@@ -35,15 +35,24 @@ export const getCompanyById = async (companyId) => {
     return company;
 };
 
-export const updateCompany = async (companyId, { name, description, website, location }, file) => {
+export const updateCompany = async (
+    companyId,
+    { name, description, website, location },
+    file,
+    deps = {}
+) => {
     const updateData = { name, description, website, location };
+    const uploadImageFn = deps.uploadImage || uploadImageBufferToCloudinary;
 
-    if (file?.path) {
-        const cloudinaryResponse = await uploadFileToCloudinary(file.path);
-        if (!cloudinaryResponse?.url) {
-            throw new ApiError(400, 'Failed to upload logo to cloud storage');
+    if (file?.buffer) {
+        const cloudinaryResponse = await uploadImageFn(file.buffer, {
+            folder: 'company_logos',
+            originalname: file.originalname,
+        });
+        if (!cloudinaryResponse?.secure_url) {
+            throw new ApiError(502, 'Failed to upload logo to cloud storage');
         }
-        updateData.logo = cloudinaryResponse.url;
+        updateData.logo = cloudinaryResponse.secure_url;
     }
 
     const company = await Company.findByIdAndUpdate(companyId, updateData, { new: true });
@@ -58,4 +67,3 @@ export const getPastRecruiters = async () => {
     const companyIds = await Job.distinct('company');
     return Company.find({ _id: { $in: companyIds } });
 };
-

@@ -14,6 +14,7 @@ import { Building2, Edit2, MoreHorizontal } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const CompaniesTable = () => {
     const { companies, searchCompanyByText } = useSelector((store) => store.company);
@@ -88,7 +89,7 @@ const CompaniesTable = () => {
                                 <TableCell>
                                     <Avatar className="h-10 w-10 border border-slate-200 dark:border-slate-700 shadow-sm">
                                         <AvatarImage
-                                            src={`${company.logo}?t=${new Date().getTime()}`}
+                                            src={`${ensureHttpsCloudinaryUrl(company.logo)}?t=${new Date().getTime()}`}
                                             alt={company.name}
                                             className="object-contain p-1"
                                         />

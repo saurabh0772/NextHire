@@ -7,6 +7,7 @@ import UpdateProfileDialog from '@/features/profile/components/UpdateProfileDial
 import AppliedJobsTable from '@/features/applications/components/AppliedJobsTable';
 import useGetAppliedJobs from '@/features/applications/hooks/useGetAppliedJobs';
 import { ROLES } from '@/constants/roles';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const ProfilePage = () => {
     useGetAppliedJobs();
@@ -24,7 +25,7 @@ const ProfilePage = () => {
                                 <div className="w-24 h-24 mx-auto rounded-2xl bg-white dark:bg-slate-800 p-2 shadow-lg mb-4">
                                     {user?.profile?.profilePhoto ? (
                                         <img
-                                            src={user?.profile?.profilePhoto}
+                                            src={ensureHttpsCloudinaryUrl(user?.profile?.profilePhoto)}
                                             alt={user?.fullname}
                                             className="w-full h-full object-cover rounded-xl"
                                         />
@@ -180,7 +181,7 @@ const ProfilePage = () => {
                                             <a
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                href={user?.profile?.resume}
+                                                href={ensureHttpsCloudinaryUrl(user?.profile?.resume)}
                                                 className="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40 rounded-xl font-medium transition-colors"
                                             >
                                                 {user?.profile?.resumeOriginalName ||

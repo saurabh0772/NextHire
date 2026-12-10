@@ -2,9 +2,12 @@ import bcrypt from 'bcryptjs';
 import { User } from '../models/user.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateToken } from '../utils/jwt.js';
-import { uploadFileToCloudinary } from './storage.service.js';
+import { uploadImageBufferToCloudinary } from './storage.service.js';
 
-export const registerUser = async ({ fullname, email, phoneNumber, password, role, file }) => {
+export const registerUser = async (
+    { fullname, email, phoneNumber, password, role, file },
+    deps = {}
+) => {
     if (!fullname || !email || !phoneNumber || !password || !role) {
         throw new ApiError(400, 'Something is missing');
     }
@@ -17,11 +20,16 @@ export const registerUser = async ({ fullname, email, phoneNumber, password, rol
     const hashedPassword = await bcrypt.hash(password, 10);
 
     let profilePhoto = '';
-    if (file?.path) {
-        const cloudinaryResponse = await uploadFileToCloudinary(file.path);
-        if (cloudinaryResponse?.url) {
-            profilePhoto = cloudinaryResponse.url;
+    if (file?.buffer) {
+        const uploadImageFn = deps.uploadImage || uploadImageBufferToCloudinary;
+        const cloudinaryResponse = await uploadImageFn(file.buffer, {
+            folder: 'profile_photos',
+            originalname: file.originalname,
+        });
+        if (!cloudinaryResponse?.secure_url) {
+            throw new ApiError(502, 'Failed to upload profile photo to cloud storage');
         }
+        profilePhoto = cloudinaryResponse.secure_url;
     }
 
     const user = await User.create({

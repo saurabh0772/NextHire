@@ -22,6 +22,7 @@ import { getJobByIdApi } from '@/features/jobs/job.api';
 import { applyJobApi } from '@/features/applications/application.api';
 import { setSingleJob } from '@/features/jobs/jobSlice';
 import { ROLES } from '@/constants/roles';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const JobDetailsPage = () => {
     const { singleJob } = useSelector((store) => store.job);
@@ -105,7 +106,7 @@ const JobDetailsPage = () => {
                             <div className="w-20 h-20 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center p-3 shadow-sm">
                                 {singleJob?.company?.logo ? (
                                     <img
-                                        src={`${singleJob?.company?.logo}?t=${new Date().getTime()}`}
+                                        src={`${ensureHttpsCloudinaryUrl(singleJob?.company?.logo)}?t=${new Date().getTime()}`}
                                         alt={singleJob?.company?.name}
                                         className="w-full h-full object-contain"
                                     />

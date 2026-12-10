@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { Building2, MapPin, DollarSign, Clock } from 'lucide-react';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const JobCard = ({ job }) => {
     const navigate = useNavigate();
@@ -24,7 +25,7 @@ const JobCard = ({ job }) => {
                         <div className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
                             {job?.company?.logo ? (
                                 <img
-                                    src={`${job?.company?.logo}?t=${new Date().getTime()}`}
+                                    src={`${ensureHttpsCloudinaryUrl(job?.company?.logo)}?t=${new Date().getTime()}`}
                                     alt={job?.company?.name}
                                     className="w-full h-full object-contain"
                                 />

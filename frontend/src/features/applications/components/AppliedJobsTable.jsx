@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useSelector } from 'react-redux';
 import { Building2, Calendar } from 'lucide-react';
 import { APPLICATION_STATUS } from '@/constants/applicationStatus';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const AppliedJobsTable = () => {
     const { allAppliedJobs } = useSelector((store) => store.job);
@@ -72,7 +73,7 @@ const AppliedJobsTable = () => {
                                     <div className="w-10 h-10 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-1.5 flex items-center justify-center shadow-sm">
                                         {application.job?.company?.logo ? (
                                             <img
-                                                src={`${application.job?.company?.logo}?t=${new Date().getTime()}`}
+                                                src={`${ensureHttpsCloudinaryUrl(application.job?.company?.logo)}?t=${new Date().getTime()}`}
                                                 alt={application.job?.company?.name}
                                                 className="w-full h-full object-contain"
                                             />

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { logoutUserApi } from '@/features/auth/auth.api';
 import { setUser } from '@/features/auth/authSlice';
 import { ROLES } from '@/constants/roles';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const Navbar = () => {
     const { user } = useSelector((store) => store.auth);
@@ -18,7 +19,7 @@ const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    const getProfilePhotoUrl = (url) => url || null;
+    const getProfilePhotoUrl = (url) => (url ? ensureHttpsCloudinaryUrl(url) : null);
 
     const getInitials = (name) => {
         if (!name) return 'U';

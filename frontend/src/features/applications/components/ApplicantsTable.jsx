@@ -14,6 +14,7 @@ import { Check, MoreHorizontal, X, FileText, Mail, Phone, Clock } from 'lucide-r
 import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
 import { updateApplicationStatusApi } from '@/features/applications/application.api';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const shortlistingStatus = [
     {
@@ -113,7 +114,7 @@ const ApplicantsTable = () => {
                             <TableCell>
                                 {item.applicant?.profile?.resume ? (
                                     <a
-                                        href={item?.applicant?.profile?.resume}
+                                        href={ensureHttpsCloudinaryUrl(item?.applicant?.profile?.resume)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/40 font-bold rounded-lg text-sm transition-colors"

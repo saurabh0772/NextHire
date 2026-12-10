@@ -13,6 +13,7 @@ import {
     getCompanyByIdApi,
 } from '@/features/companies/company.api';
 import { setSingleCompany } from '@/features/companies/companySlice';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const CompanyForm = ({ mode = 'create', companyId = null }) => {
     const navigate = useNavigate();
@@ -207,7 +208,7 @@ const CompanyForm = ({ mode = 'create', companyId = null }) => {
                     {singleCompany?.logo && (
                         <div className="mt-2 w-24 h-24 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800">
                             <img
-                                src={singleCompany.logo}
+                                src={ensureHttpsCloudinaryUrl(singleCompany.logo)}
                                 alt="Company Logo"
                                 className="w-full h-full object-contain"
                             />

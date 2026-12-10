@@ -3,7 +3,7 @@ import { createGroqChatCompletion } from '../config/groq.config.js';
 import { buildResumeParseMessages } from '../prompts/resume.prompt.js';
 import { extractTextFromPdfBuffer } from '../utils/pdfParser.js';
 import { ApiError } from '../utils/ApiError.js';
-import { uploadBufferToCloudinary } from './storage.service.js';
+import { uploadResumeBufferToCloudinary } from './storage.service.js';
 
 const MAX_RESUME_SIZE = 5 * 1024 * 1024;
 
@@ -93,11 +93,12 @@ export const parseAndUpdateUserResume = async (userId, file, deps = {}) => {
     }
 
     const parseFn = deps.parseResumeBuffer || parseResumeBuffer;
-    const uploadFn = deps.uploadBufferToCloudinary || uploadBufferToCloudinary;
+    const uploadFn = deps.uploadResume || deps.uploadBufferToCloudinary || uploadResumeBufferToCloudinary;
 
     const parsedData = await parseFn(file.buffer);
     const cloudinaryResponse = await uploadFn(file.buffer, {
         folder: 'resumes',
+        originalname: file.originalname,
         resource_type: 'raw',
     });
 

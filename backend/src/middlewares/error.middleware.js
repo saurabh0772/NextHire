@@ -8,10 +8,17 @@ export const errorMiddleware = (err, _req, res, _next) => {
 
     if (err instanceof multer.MulterError) {
         statusCode = 400;
-        message = err.code === 'LIMIT_FILE_SIZE' ? 'File size must be less than 5MB' : err.message;
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            message = 'File size must be less than 5MB';
+        } else if (err.code === 'LIMIT_FILE_COUNT') {
+            message = 'Too many files uploaded in a single request';
+        } else {
+            message = err.message;
+        }
     } else if (
         err.message === 'Only image files are allowed!' ||
-        err.message === 'Only PDF files are allowed!'
+        err.message === 'Only PDF files are allowed!' ||
+        err.message === 'Only PDF files are supported'
     ) {
         statusCode = 400;
     } else if (err.name === 'CastError') {

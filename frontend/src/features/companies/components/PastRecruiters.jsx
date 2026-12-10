@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { getPastRecruitersApi } from '@/features/companies/company.api';
+import { ensureHttpsCloudinaryUrl } from '@/lib/utils';
 
 const PastRecruiters = () => {
     const [companies, setCompanies] = useState([]);
@@ -64,7 +65,7 @@ const PastRecruiters = () => {
                             <div className="w-20 h-20 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center p-3 mb-4 group-hover:scale-110 transition-transform duration-300 shadow-sm">
                                 {company.logo ? (
                                     <img
-                                        src={`${company.logo}?t=${new Date().getTime()}`}
+                                        src={`${ensureHttpsCloudinaryUrl(company.logo)}?t=${new Date().getTime()}`}
                                         alt={company.name}
                                         className="w-full h-full object-contain"
                                     />

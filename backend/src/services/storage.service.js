@@ -1,18 +1,33 @@
-import fs from 'fs';
+import path from 'path';
 import { Readable } from 'stream';
 import { cloudinary, ensureCloudinaryConfigured } from '../config/cloudinary.config.js';
-import { env } from '../config/env.config.js';
 import { ApiError } from '../utils/ApiError.js';
+import { normalizeCloudinaryUrl } from '../utils/cloudinaryUrl.js';
 
-const removeLocalFile = (localFilePath) => {
-    if (localFilePath && fs.existsSync(localFilePath)) {
-        try {
-            fs.unlinkSync(localFilePath);
-        } catch (cleanupError) {
-            console.error('Failed to clean up local file:', cleanupError);
-        }
+const MAX_CONCURRENT_UPLOADS = 5;
+let activeUploads = 0;
+const waitQueue = [];
+
+const acquireUploadSlot = () => {
+    if (activeUploads < MAX_CONCURRENT_UPLOADS) {
+        activeUploads += 1;
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+        waitQueue.push(resolve);
+    });
+};
+
+const releaseUploadSlot = () => {
+    const next = waitQueue.shift();
+    if (next) {
+        next();
+    } else {
+        activeUploads = Math.max(0, activeUploads - 1);
     }
 };
+
+export { normalizeCloudinaryUrl };
 
 const toStorageApiError = (error) => {
     if (error instanceof ApiError) {
@@ -35,63 +50,78 @@ const toStorageApiError = (error) => {
     return new ApiError(statusCode, rawMessage);
 };
 
-export const uploadFileToCloudinary = async (localFilePath) => {
-    if (!localFilePath) {
-        throw new ApiError(400, 'No file path provided');
+const sanitizeFilenameBase = (originalname = 'file') => {
+    const ext = path.extname(originalname);
+    const base = path.basename(originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+    return base || 'file';
+};
+
+/**
+ * Uploads an in-memory Buffer directly to Cloudinary using upload_stream().
+ * Always resolves with HTTPS secure_url and bounds concurrent streams.
+ */
+export const uploadBufferToCloudinary = async (
+    buffer,
+    options = { folder: 'resumes', resource_type: 'raw' }
+) => {
+    if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+        throw new ApiError(400, 'Invalid or empty file buffer');
     }
 
-    if (!fs.existsSync(localFilePath)) {
-        throw new ApiError(400, `File not found at path: ${localFilePath}`);
-    }
+    ensureCloudinaryConfigured();
+    await acquireUploadSlot();
 
     try {
-        ensureCloudinaryConfigured();
+        const result = await new Promise((resolve, reject) => {
+            const uploadOptions = {
+                secure: true,
+                ...options,
+            };
 
-        const isPdf = localFilePath.toLowerCase().endsWith('.pdf');
-        const options = {
-            resource_type: isPdf ? 'raw' : 'image',
-            folder: isPdf ? 'resumes' : 'profile_photos',
-            use_filename: true,
-            unique_filename: true,
-        };
+            const stream = cloudinary.uploader.upload_stream(uploadOptions, (error, res) => {
+                if (res) {
+                    const secureUrl = normalizeCloudinaryUrl(res.secure_url || res.url);
+                    resolve({
+                        ...res,
+                        secure_url: secureUrl,
+                        url: secureUrl,
+                    });
+                } else {
+                    reject(toStorageApiError(error));
+                }
+            });
 
-        const response = await cloudinary.uploader.upload(localFilePath, options);
+            Readable.from(buffer).pipe(stream);
+        });
 
-        if (isPdf && response?.public_id) {
-            const publicId = response.public_id.endsWith('.pdf')
-                ? response.public_id
-                : `${response.public_id}.pdf`;
-            response.url = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME.trim()}/raw/upload/${publicId}`;
-        }
-
-        removeLocalFile(localFilePath);
-        return response;
+        return result;
     } catch (error) {
-        removeLocalFile(localFilePath);
         throw toStorageApiError(error);
+    } finally {
+        releaseUploadSlot();
     }
 };
 
-export const uploadBufferToCloudinary = (buffer, options = { folder: 'resumes', resource_type: 'raw' }) => {
-    try {
-        ensureCloudinaryConfigured();
-    } catch (error) {
-        return Promise.reject(toStorageApiError(error));
-    }
-
-    return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
-            if (result) {
-                resolve(result);
-            } else {
-                reject(toStorageApiError(error));
-            }
-        });
-
-        const readableStream = new Readable();
-        readableStream.push(buffer);
-        readableStream.push(null);
-        readableStream.pipe(stream);
+export const uploadImageBufferToCloudinary = async (
+    buffer,
+    { folder = 'profile_photos', originalname = 'image' } = {}
+) => {
+    const safeBase = sanitizeFilenameBase(originalname);
+    return uploadBufferToCloudinary(buffer, {
+        folder,
+        resource_type: 'image',
+        public_id: `${Date.now()}-${safeBase}`,
     });
 };
 
+export const uploadResumeBufferToCloudinary = async (
+    buffer,
+    { folder = 'resumes', originalname = 'resume.pdf' } = {}
+) => {
+    const safeBase = sanitizeFilenameBase(originalname);
+    return uploadBufferToCloudinary(buffer, {
+        folder,
+        resource_type: 'raw',
+        public_id: `${Date.now()}-${safeBase}.pdf`,
+    });
+};
